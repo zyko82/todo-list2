@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To-Do List — Список задач</title>
+  <style>
+    :root {
+      --bg: #0f1115;
+      --surface: #181b22;
+      --surface-2: #20242e;
+      --border: #2d3342;
+      --text: #f3f5f8;
+      --muted: #8e96a6;
+      --accent: #6c8cff;
+      --accent-hover: #5878eb;
+      --success: #2ecc71;
+      --danger: #ff5c6c;
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #1b2132 0%, var(--bg) 55%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 40px 14px;
+    }
+
+    .todo-app {
+      width: 100%;
+      max-width: 520px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    }
+
+    .todo-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .todo-header h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .todo-counter {
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .todo-form {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .todo-input {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 15px;
+      color: var(--text);
+      font-size: 15px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .todo-input::placeholder {
+      color: var(--muted);
+    }
+
+    .todo-input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(108, 140, 255, 0.18);
+    }
+
+    .btn-add {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius);
+      padding: 0 18px;
+      height: 46px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      flex-shrink: 0;
+    }
+
+    .btn-add:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-add:active {
+      transform: scale(0.98);
+    }
+
+    .todo-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .filters {
+      display: flex;
+      gap: 4px;
+      background: var(--surface-2);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .filter-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .filter-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .btn-clear {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 13px;
+      cursor: pointer;
+      padding: 6px 8px;
+      border-radius: 8px;
+      transition: color 0.2s, background 0.2s;
+    }
+
+    .btn-clear:hover {
+      color: var(--danger);
+      background: rgba(255, 92, 108, 0.1);
+    }
+
+    .todo-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .todo-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 12px 12px 14px;
+      transition: border-color 0.2s, opacity 0.2s;
+    }
+
+    .todo-item:hover {
+      border-color: #3d4559;
+    }
+
+    .todo-item.completed {
+      opacity: 0.7;
+    }
+
+    .todo-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* Аккуратная кнопка-галочка слева */
+    .check-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      border: 1.5px solid #454e63;
+      background: transparent;
+      color: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .check-btn:hover {
+      border-color: var(--accent);
+      background: rgba(108, 140, 255, 0.12);
+      color: rgba(108, 140, 255, 0.65);
+    }
+
+    .todo-item.completed .check-btn {
+      background: var(--success);
+      border-color: var(--success);
+      color: #0b140e;
+    }
+
+    .todo-text {
+      flex: 1;
+      min-width: 0;
+      font-size: 15px;
+      line-height: 1.4;
+      word-break: break-word;
+      cursor: pointer;
+    }
+
+    .todo-item.completed .todo-text {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    /* Аккуратный крестик удаления строго справа */
+    .btn-delete {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.03);
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+
+    .btn-delete:hover {
+      color: #fff;
+      background: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      padding: 30px 12px;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    @media (max-width: 420px) {
+      .todo-app {
+        padding: 18px;
+        border-radius: 16px;
+      }
+
+      .todo-form {
+        flex-direction: column;
+      }
+
+      .btn-add {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="todo-app">
+    <div class="todo-header">
+      <h1>Список задач</h1>
+      <span class="todo-counter" id="counter">Осталось: 0</span>
+    </div>
+
+    <form class="todo-form" id="todo-form">
+      <input
+        type="text"
+        class="todo-input"
+        id="todo-input"
+        placeholder="Новая задача..."
+        autocomplete="off"
+        required
+      />
+      <button type="submit" class="btn-add">Добавить</button>
+    </form>
+
+    <div class="todo-toolbar">
+      <div class="filters" role="group" aria-label="Фильтр задач">
+        <button type="button" class="filter-btn active" data-filter="all">Все</button>
+        <button type="button" class="filter-btn" data-filter="active">Активные</button>
+        <button type="button" class="filter-btn" data-filter="completed">Готово</button>
+      </div>
+      <button type="button" class="btn-clear" id="clear-completed">Очистить готовые</button>
+    </div>
+
+    <ul class="todo-list" id="todo-list"></ul>
+  </main>
+
+  <script>
+    const STORAGE_KEY = 'vibe_todo_tasks_v1';
+
+    const form = document.getElementById('todo-form');
+    const input = document.getElementById('todo-input');
+    const listEl = document.getElementById('todo-list');
+    const counterEl = document.getElementById('counter');
+    const clearCompletedBtn = document.getElementById('clear-completed');
+    const filterBtns = document.querySelectorAll('.filter-btn');
+
+    let tasks = loadTasks();
+    let currentFilter = 'all';
+
+    function loadTasks() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveTasks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+    }
+
+    function addTask(text) {
+      const trimmed = text.trim();
+      if (!trimmed) return;
+
+      tasks.unshift({
+        id: Date.now().toString() + Math.random().toString(36).slice(2, 6),
+        text: trimmed,
+        completed: false
+      });
+
+      saveTasks();
+      render();
+    }
+
+    function toggleTask(id) {
+      tasks = tasks.map(task =>
+        task.id === id ? { ...task, completed: !task.completed } : task
+      );
+      saveTasks();
+      render();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(task => task.id !== id);
+      saveTasks();
+      render();
+    }
+
+    function clearCompleted() {
+      tasks = tasks.filter(task => !task.completed);
+      saveTasks();
+      render();
+    }
+
+    function getFilteredTasks() {
+      if (currentFilter === 'active') return tasks.filter(t => !t.completed);
+      if (currentFilter === 'completed') return tasks.filter(t => t.completed);
+      return tasks;
+    }
+
+    function updateCounter() {
+      const activeCount = tasks.filter(t => !t.completed).length;
+      counterEl.textContent = `Осталось: ${activeCount}`;
+    }
+
+    function render() {
+      updateCounter();
+      const visibleTasks = getFilteredTasks();
+      listEl.innerHTML = '';
+
+      if (visibleTasks.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty-state';
+        empty.textContent =
+          currentFilter === 'all'
+            ? 'Задач пока нет — добавь первую выше'
+            : 'В этом разделе задач нет';
+        listEl.appendChild(empty);
+        return;
+      }
+
+      visibleTasks.forEach(task => {
+        const li = document.createElement('li');
+        li.className = `todo-item ${task.completed ? 'completed' : ''}`;
+
+        const leftGroup = document.createElement('div');
+        leftGroup.className = 'todo-left';
+
+        const checkBtn = document.createElement('button');
+        checkBtn.type = 'button';
+        checkBtn.className = 'check-btn';
+        checkBtn.textContent = '✓';
+        checkBtn.setAttribute('aria-label', 'Отметить задачу как выполненную');
+        checkBtn.addEventListener('click', () => toggleTask(task.id));
+
+        const span = document.createElement('span');
+        span.className = 'todo-text';
+        span.textContent = task.text;
+        span.addEventListener('click', () => toggleTask(task.id));
+
+        leftGroup.append(checkBtn, span);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn-delete';
+        delBtn.title = 'Удалить задачу';
+        delBtn.setAttribute('aria-label', 'Удалить задачу');
+        delBtn.textContent = '×';
+        delBtn.addEventListener('click', () => deleteTask(task.id));
+
+        li.append(leftGroup, delBtn);
+        listEl.appendChild(li);
+      });
+    }
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      addTask(input.value);
+      input.value = '';
+      input.focus();
+    });
+
+    filterBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentFilter = btn.dataset.filter;
+        filterBtns.forEach(b => b.classList.toggle('active', b === btn));
+        render();
+      });
+    });
+
+    clearCompletedBtn.addEventListener('click', clearCompleted);
+
+    render();
+  </script>
+</body>
+</html>
